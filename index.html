@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Weather Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Weather Dashboard 🌦️</h1>
+
+<form class="search-form">
+<label for="city">Enter City</label>
+<input id="city" type="text" placeholder="Ex: Cuddalore" aria-label="Enter City">
+<button type="submit">Search</button>
+</form>
+
+<div class="current-card">
+<h2 class="city-name">Cuddalore</h2>
+<p class="current-temp">28°C ☀️</p>
+<p>Sunny Day</p>
+<p>Wind: 10 km/h | Humidity: 65%</p>
+</div>
+
+<div class="forecast-row">
+<div class="forecast-card"><p>Mon</p><p>🌧️</p><p>27° / 22°</p></div>
+<div class="forecast-card"><p>Tue</p><p>☀️</p><p>30° / 24°</p></div>
+<div class="forecast-card"><p>Wed</p><p>⛅</p><p>29° / 23°</p></div>
+<div class="forecast-card"><p>Thu</p><p>🌧️</p><p>26° / 22°</p></div>
+<div class="forecast-card"><p>Fri</p><p>☀️</p><p>31° / 25°</p></div>
+<div class="forecast-card"><p>Sat</p><p>⛅</p><p>29° / 23°</p></div>
+<div class="forecast-card"><p>Sun</p><p>☀️</p><p>32° / 25°</p></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
