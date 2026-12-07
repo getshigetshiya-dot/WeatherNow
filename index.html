@@ -1,9 +1,19 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WeatherNow - Live Weather</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0f172a;color:#fff;display:flex;justify-content:center;padding:16px}.weather-app{width:100%;max-width:520px}.search-row{display:flex;gap:8px}.search-form{flex:1;display:flex;background:#fff;border-radius:12px;overflow:hidden}.search-form input{flex:1;border:0;outline:0;padding:12px}.search-form button,.unit-btn{border:0;padding:12px 14px;background:#22c55e;color:#fff;font-weight:bold;cursor:pointer}.unit-btn{border-radius:12px;background:#3b82f6}.loc-btn{width:100%;margin-top:10px;padding:11px;border:0;border-radius:12px;background:#f59e0b;font-weight:bold;cursor:pointer}.error-msg{color:#f87171;text-align:center}.current-card{background:linear-gradient(135deg,#3b82f6,#06b6d4);border-radius:16px;padding:20px;text-align:center;margin-top:14px}.current-card h2{margin:0}.temp{font-size:48px;margin:8px 0}.forecast-box{margin-top:16px}.forecast-row
+</style>
+</head>
+<body>
+<h1>WeatherNow 🌤️</h1>
+<input id="city" placeholder="City name podu da">
+<button onclick="getWeather()">Search</button>
+<div id="result">City podu da!</div>
+<script>
+async function getWeather(){
+let c=document.getElementById('city').value;
+let r=document.getElementById('result');
+r.innerHTML='Loading...';
+let d=await fetch('https://wttr.in/'+c+'?format=j1').then(x=>x.json());
+let cur=d.current_condition[0];
+r.innerHTML=c+' - '+cur.temp_C+'°C, '+cur.weatherDesc[0].value;
+}
+</script>
+</body>
+</html>
