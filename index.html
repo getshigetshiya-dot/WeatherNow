@@ -1,0 +1,44 @@
+<html>
+<head>
+<title>WeatherNow - Live Weather App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:white;text-align:center;font-family:Arial,sans-serif;padding:30px;min-height:100vh;margin:0}
+h1{font-size:32px;margin-bottom:5px}
+p{color:#cbd5e1}
+.card{background:rgba(255,255,255,0.12);max-width:400px;margin:20px auto;padding:25px;border-radius:20px}
+input{padding:13px;border-radius:10px;border:none;width:65%;font-size:16px}
+button{padding:13px 20px;border-radius:10px;border:none;background:#38bdf8;font-weight:bold;font-size:16px;cursor:pointer}
+#result{margin-top:20px}
+.temp{font-size:52px;font-weight:bold}
+.desc{font-size:18px;color:#e2e8f0}
+.info{display:flex;justify-content:space-around;margin-top:20px}
+.info div{background:rgba(255,255,255,0.15);padding:10px;border-radius:12px;width:28%}
+small{color:#94a3b8}
+</style>
+</head>
+<body>
+<h1>🌤️ WeatherNow</h1>
+<p>Check live weather of any city</p>
+<div class="card">
+<input id="city" placeholder="Enter city name">
+<button onclick="getWeather()">Search</button>
+<div id="result"><p>Enter a city to get started</p></div>
+</div>
+<small>Built with HTML, CSS & JavaScript | Live Data</small>
+<script>
+async function getWeather(){
+let c=document.getElementById('city').value.trim();
+let r=document.getElementById('result');
+if(!c){r.innerHTML='<p>Please enter a city name</p>';return;}
+r.innerHTML='<p>Loading...</p>';
+try{
+let d=await fetch('https://wttr.in/'+c+'?format=j1').then(x=>x.json());
+let cur=d.current_condition[0];
+let area=d.nearest_area[0].areaName[0].value;
+r.innerHTML='<h2>'+area+'</h2><div class="temp">'+cur.temp_C+'°C</div><div class="desc">'+cur.weatherDesc[0].value+'</div><div class="info"><div>Feels Like<br><b>'+cur.FeelsLikeC+'°C</b></div><div>Humidity<br><b>'+cur.humidity+'%</b></div><div>Wind<br><b>'+cur.windspeedKmph+' km/h</b></div></div>';
+}catch(e){r.innerHTML='<p>City not found. Please try again.</p>';}
+}
+</script>
+</body>
+</html>
