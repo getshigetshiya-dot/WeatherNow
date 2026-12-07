@@ -1,44 +1,136 @@
-<html>
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WeatherNow - Live Weather App</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:white;text-align:center;font-family:Arial,sans-serif;padding:30px;min-height:100vh;margin:0}
-h1{font-size:32px;margin-bottom:5px}
-p{color:#cbd5e1}
-.card{background:rgba(255,255,255,0.12);max-width:400px;margin:20px auto;padding:25px;border-radius:20px}
-input{padding:13px;border-radius:10px;border:none;width:65%;font-size:16px}
-button{padding:13px 20px;border-radius:10px;border:none;background:#38bdf8;font-weight:bold;font-size:16px;cursor:pointer}
-#result{margin-top:20px}
-.temp{font-size:52px;font-weight:bold}
-.desc{font-size:18px;color:#e2e8f0}
-.info{display:flex;justify-content:space-around;margin-top:20px}
-.info div{background:rgba(255,255,255,0.15);padding:10px;border-radius:12px;width:28%}
-small{color:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Arial}
+body{background:linear-gradient(135deg,#0f172a,#1e40af);min-height:100vh;color:white;padding:16px}
+.container{max-width:520px;margin:0 auto}
+h1{text-align:center;font-size:32px;margin:14px 0 4px}
+p.sub{text-align:center;opacity:.8;margin-bottom:16px}
+.card{background:rgba(255,255,255,.12);backdrop-filter:blur(10px);border-radius:20px;padding:18px;margin-bottom:14px}
+.row{display:flex;gap:8px}
+input{flex:1;padding:13px;border-radius:12px;border:none;outline:none;font-size:16px;color:#111}
+button{padding:13px 16px;border-radius:12px;border:none;background:#facc15;font-weight:700;cursor:pointer;font-size:15px}
+button.secondary{background:white}
+button.small{padding:8px 12px;font-size:13px;border-radius:20px}
+.toggle{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.toggle button{background:rgba(255,255,255,.2);color:white}
+.toggle button.active{background:#facc15;color:black}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:white;color:#111;padding:7px 10px;border-radius:20px;display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
+.chip b{cursor:pointer;color:red;padding:0 3px}
+.hidden{display:none}
+.big{font-size:52px;font-weight:800;text-align:center}
+.center{text-align:center}
+.forecast{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.day{background:rgba(255,255,255,.15);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px}
+.day b{display:block;font-size:14px;margin:4px 0}
+.error{background:#ef4444;padding:12px;border-radius:12px;text-align:center;margin-top:10px}
+@media(max-width:400px){h1{font-size:26px}.big{font-size:42px}.row{flex-direction:column}button{width:100%}.forecast{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
+<div class="container">
 <h1>🌤️ WeatherNow</h1>
-<p>Check live weather of any city</p>
+<p class="sub">Live Weather • 7-Day Forecast • Saved Cities</p>
+
 <div class="card">
-<input id="city" placeholder="Enter city name">
-<button onclick="getWeather()">Search</button>
-<div id="result"><p>Enter a city to get started</p></div>
+<div class="row">
+<input id="cityInput" placeholder="Enter city name... e.g. Salem" />
+<button onclick="searchCity()">Search</button>
 </div>
-<small>Built with HTML, CSS & JavaScript | Live Data</small>
+<div class="row" style="margin-top:10px">
+<button class="secondary" onclick="useMyLocation()" style="flex:1">📍 Use My Location</button>
+</div>
+<div class="toggle">
+<button id="btnC" class="active" onclick="setUnit('C')">°C Celsius</button>
+<button id="btnF" onclick="setUnit('F')">°F Fahrenheit</button>
+</div>
+<div id="savedSection">
+<p style="font-size:14px;opacity:.8">Saved Cities:</p>
+<div class="chips" id="savedChips"></div>
+</div>
+<div id="errorBox" class="error hidden"></div>
+</div>
+
+<div id="result" class="card hidden">
+<div class="center"><h2 id="cityName"></h2><p id="dateText"></p></div>
+<div class="big" id="tempText"></div>
+<div class="center"><p id="condText" style="font-size:18px"></p><p id="detailText" style="opacity:.85;margin-top:6px"></p></div>
+<div class="center" style="margin-top:14px">
+<button onclick="saveCurrentCity()">❤️ Save This City</button>
+</div>
+<div id="forecast" class="forecast"></div>
+</div>
+</div>
+
 <script>
-async function getWeather(){
-let c=document.getElementById('city').value.trim();
-let r=document.getElementById('result');
-if(!c){r.innerHTML='<p>Please enter a city name</p>';return;}
-r.innerHTML='<p>Loading...</p>';
-try{
-let d=await fetch('https://wttr.in/'+c+'?format=j1').then(x=>x.json());
-let cur=d.current_condition[0];
-let area=d.nearest_area[0].areaName[0].value;
-r.innerHTML='<h2>'+area+'</h2><div class="temp">'+cur.temp_C+'°C</div><div class="desc">'+cur.weatherDesc[0].value+'</div><div class="info"><div>Feels Like<br><b>'+cur.FeelsLikeC+'°C</b></div><div>Humidity<br><b>'+cur.humidity+'%</b></div><div>Wind<br><b>'+cur.windspeedKmph+' km/h</b></div></div>';
-}catch(e){r.innerHTML='<p>City not found. Please try again.</p>';}
+let unit='C', currentCity='', currentData=null;
+let saved = JSON.parse(localStorage.getItem('savedCities')||'[]');
+
+function showError(msg){let e=document.getElementById('errorBox');e.textContent=msg;e.classList.remove('hidden');setTimeout(()=>e.classList.add('hidden'),4000)}
+function fmtTemp(c){return unit==='C'? Math.round(c)+'°C' : Math.round(c*9/5+32)+'°F'}
+function weatherText(code){if(code===0)return'Clear Sky ☀️';if(code<=3)return'Partly Cloudy ⛅';if(code<=48)return'Foggy 🌫️';if(code<=67)return'Rainy 🌧️';if(code<=77)return'Snowy ❄️';if(code<=82)return'Rain Showers 🌦️';return'Thunderstorm ⛈️'}
+function setUnit(u){unit=u;document.getElementById('btnC').classList.toggle('active',u==='C');document.getElementById('btnF').classList.toggle('active',u==='F');if(currentData) render(currentData)}
+
+async function getCoords(city){
+let r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+let j=await r.json(); if(!j.results||!j.results.length) throw new Error('notfound');
+return j.results[0];
 }
+async function fetchWeather(lat,lon,name){
+let r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7`);
+return await r.json();
+}
+function render(data){
+currentData=data;
+document.getElementById('result').classList.remove('hidden');
+document.getElementById('cityName').textContent=currentCity;
+document.getElementById('dateText').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+document.getElementById('tempText').textContent=fmtTemp(data.current.temperature_2m);
+document.getElementById('condText').textContent=weatherText(data.current.weather_code);
+document.getElementById('detailText').textContent=`Feels like ${fmtTemp(data.current.apparent_temperature)} • Humidity ${data.current.relative_humidity_2m}% • Wind ${data.current.wind_speed_10m} km/h`;
+let f=document.getElementById('forecast'); f.innerHTML='';
+data.daily.time.forEach((d,i)=>{
+let day=new Date(d).toLocaleDateString('en',{weekday:'short'});
+f.innerHTML+=`<div class="day">${i===0?'Today':day}<b>${fmtTemp(data.daily.temperature_2m_max[i])}</b>${fmtTemp(data.daily.temperature_2m_min[i])}<br>${weatherText(data.daily.weather_code[i])}</div>`;
+});
+}
+async function searchCity(){
+let city=document.getElementById('cityInput').value.trim();
+if(!city){showError('Please enter a city name.');return}
+try{let g=await getCoords(city);currentCity=g.name+', '+(g.country||'');let w=await fetchWeather(g.latitude,g.longitude,g.name);render(w);}
+catch(e){showError('City not found. Try another city.')}
+}
+async function loadSaved(city){
+document.getElementById('cityInput').value=city;
+try{let g=await getCoords(city);currentCity=g.name+', '+(g.country||'');let w=await fetchWeather(g.latitude,g.longitude,g.name);render(w);}
+catch(e){showError('City not found. Try another city.')}
+}
+function saveCurrentCity(){
+if(!currentCity) return;
+let short=currentCity.split(',')[0];
+if(saved.includes(short)){showError('Already saved!');return}
+saved.push(short); localStorage.setItem('savedCities',JSON.stringify(saved)); renderChips();
+}
+function removeCity(city,e){e.stopPropagation(); saved=saved.filter(c=>c!==city); localStorage.setItem('savedCities',JSON.stringify(saved)); renderChips();}
+function renderChips(){
+let box=document.getElementById('savedChips');
+if(!saved.length){box.innerHTML='<span style="opacity:.7;font-size:13px">No saved cities yet. Search and save one!</span>';return}
+box.innerHTML=saved.map(c=>`<div class="chip" onclick="loadSaved('${c}')">${c} <b onclick="removeCity('${c}',event)">×</b></div>`).join('');
+}
+function useMyLocation(){
+if(!navigator.geolocation){showError('Location not supported.');return}
+navigator.geolocation.getCurrentPosition(async pos=>{
+try{let w=await fetchWeather(pos.coords.latitude,pos.coords.longitude,'My Location');currentCity='My Location';render(w);}catch(e){showError('Could not fetch weather.')}
+},()=>showError('Please allow location permission.'));
+}
+document.getElementById('cityInput').addEventListener('keypress',e=>{if(e.key==='Enter')searchCity()});
+renderChips();
 </script>
 </body>
 </html>
